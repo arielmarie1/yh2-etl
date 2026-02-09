@@ -21,13 +21,14 @@ class Scenario(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     duration: Mapped[str] = mapped_column(String(50), nullable=False)
     scenario: Mapped[str] = mapped_column(String(50), nullable=False)
+    amount: Mapped[str] = mapped_column(String(50), nullable=False)
     
     # Relationships
     timeseries_data = relationship("Timeseries", back_populates="scenario_info")
     plan_data = relationship("Plan", back_populates="scenario_info")
     
     def __repr__(self):
-        return f'<Scenario {self.duration}_{self.scenario}>'
+        return f'<Scenario {self.duration}_{self.scenario}_{self.amount}>'
 
 
 class Timeseries(Base):
@@ -143,7 +144,8 @@ class DatabaseManager:
         """Get existing scenario or create new one, return scenario ID"""
         scenario = session.query(Scenario).filter_by(
             duration=metadata['Duration'],
-            scenario=metadata['Scenario']
+            scenario=metadata['Scenario'],
+            amount=metadata['Amount']
         ).first()
 
         if scenario:
@@ -152,7 +154,8 @@ class DatabaseManager:
         else:
             new_scenario = Scenario(
                 duration=metadata['Duration'],
-                scenario=metadata['Scenario']
+                scenario=metadata['Scenario'],
+                amount=metadata['Amount']
             )
             session.add(new_scenario)
             session.commit()
@@ -160,15 +163,16 @@ class DatabaseManager:
             return new_scenario.id
 
     def _build_scenario_ids(self, session, df: pd.DataFrame) -> dict:
-        """Return { (Duration, Scenario): scenario_id } for df."""
+        """Return { (Duration, Scenario, Amount): scenario_id } for df."""
         scenario_ids = {}
-        keys = ["Duration", "Scenario"]
+        keys = ["Duration", "Scenario", "Amount"]
         for _, row in df.drop_duplicates(subset=keys).iterrows():
-            key = (row["Duration"], row["Scenario"])
+            key = (row["Duration"], row["Scenario"], row["Amount"])
             scenario_ids[key] = self.get_or_create_scenario(
                 {
                     "Duration": row["Duration"],
-                    "Scenario": row["Scenario"]
+                    "Scenario": row["Scenario"],
+                    "Amount": row["Amount"]
                 },
                 session,
             )
@@ -208,7 +212,7 @@ class DatabaseManager:
 
         Expects df columns:
         Model, Indicator, Value, Unit, Alias,
-        Duration, Scenario
+        Duration, Scenario, Amount
         """
         session = self.Session()
         try:
@@ -235,7 +239,7 @@ class DatabaseManager:
             # Build all rows (tuples) once; itertuples is faster than iterrows
             rows_all = []
             for r in df.itertuples(index=False):
-                sid = scenario_ids_map[(r.Duration, r.Scenario)]
+                sid = scenario_ids_map[(r.Duration, r.Scenario, r.Amount)]
                 rows_all.append((
                     str(r.Component),
                     str(r.Zone),
@@ -267,7 +271,7 @@ class DatabaseManager:
 
         Expects df columns:
         Time (float), Component, Zone, Parameter, Value,
-        Duration, Scenario
+        Duration, Scenario, Amount
         """
         session = self.Session()
         try:
@@ -298,7 +302,7 @@ class DatabaseManager:
                     str(row.Zone),
                     str(row.Parameter),
                     None if pd.isna(row.Value) else float(row.Value),
-                    int(scenario_ids_map[(row.Duration, row.Scenario)])
+                    int(scenario_ids_map[(row.Duration, row.Scenario, row.Amount)])
                 )
                 for row in df.itertuples(index=False)
             ]
@@ -332,7 +336,7 @@ if __name__ == "__main__":
     DB_CONFIG = {
         'host': 'localhost',
         'port': 5432,
-        'database': 'yh2_files',
+        'database': 'yh2_files_para',
         'username': 'your_username',
         'password': 'your_password'
     }

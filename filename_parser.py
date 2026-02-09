@@ -5,7 +5,7 @@ def parse_filename_to_columns(filename: str, verbose: bool = True) -> dict:
     """
     Parse filename to extract metadata columns based on underscore separators.
     Expected formats: 
-      - Timeseries: Duration_Scenario_results_rollinghorizon.csv
+      - Timeseries: Duration_Scenario_ParametricAnalysis_results_rollinghorizon.csv
       - Plan: Duration_Scenario_results_PLAN.csv
     
     Args:
@@ -39,7 +39,8 @@ def parse_filename_to_columns(filename: str, verbose: bool = True) -> dict:
             print(f"Parsed {file_type} file: {basename}")
         return {
             'Duration': parts[0],
-            'Scenario': parts[1]
+            'Scenario': parts[1],
+            'Amount': parts[2]
         }
     else:
         # Fallback if filename doesn't match expected pattern
@@ -48,6 +49,7 @@ def parse_filename_to_columns(filename: str, verbose: bool = True) -> dict:
         return {
             'Duration': parts[0] if len(parts) > 0 else 'Unknown',
             'Scenario': parts[1] if len(parts) > 1 else 'Unknown',
+            'Amount': parts[2] if len(parts) > 2 else 'Unknown'
 
 
         } 

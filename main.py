@@ -13,7 +13,7 @@ load_dotenv()
 DB_CONFIG = {
     'host': os.getenv('DB_HOST'),
     'port': int(os.getenv('DB_PORT', 5432)),
-    'database': os.getenv('DB_NAME', "yh2_files"),
+    'database': os.getenv('DB_NAME', "yh2_files_para"),
     'username': os.getenv('DB_USER'),
     'password': os.getenv('DB_PASS')
 }
@@ -53,23 +53,24 @@ if __name__ == "__main__":
             md = file_metadata_map[file]
             duration = md["Duration"]
             scenario = md["Scenario"]
+            amount = md["Amount"]
 
             # Q1: does scenario already exist?
-            scenario_row = session.query(Scenario).filter_by(duration=duration, scenario=scenario).first()
+            scenario_row = session.query(Scenario).filter_by(duration=duration, scenario=scenario, amount=amount).first()
             if scenario_row is None:
-                print(f"{os.path.basename(file)} -> Scenario {duration}_{scenario} does NOT exist -> upload")
+                print(f"{os.path.basename(file)} -> Scenario {duration}_{scenario}_{amount} does NOT exist -> upload")
                 continue
 
             # Q2: If scenario already exists, has this timeseries file already been uploaded before?
             already = session.query(Timeseries.id).filter_by(scenario_id=scenario_row.id).first() is not None
 
             if already:
-                ans = input(f"{duration}_{scenario} TIMESERIES already uploaded. Skip or replace? (s/r): ").strip().lower()
+                ans = input(f"{duration}_{scenario}_{amount} TIMESERIES already uploaded. Skip or replace? (s/r): ").strip().lower()
                 action = "replace" if ans == "r" else "skip"
                 if action == "skip":
                     skip_timeseries.add(file)
                 elif action == "replace":
-                    replace_timeseries.add((duration, scenario))
+                    replace_timeseries.add((duration, scenario, amount))
                 print(f" decision:{action}")
             print(f"    Timeseries: {os.path.basename(file)}")
 
@@ -79,11 +80,12 @@ if __name__ == "__main__":
             md = file_metadata_map[file]
             duration = md["Duration"]
             scenario = md["Scenario"]
+            amount = md["Amount"]
 
             # Q1: does scenario already exist?
-            scenario_row = session.query(Scenario).filter_by(duration=duration, scenario=scenario).first()
+            scenario_row = session.query(Scenario).filter_by(duration=duration, scenario=scenario, amount=amount).first()
             if scenario_row is None:
-                print(f"{os.path.basename(file)} -> Scenario {duration}_{scenario} does NOT exist -> upload")
+                print(f"{os.path.basename(file)} -> Scenario {duration}_{scenario}_{amount} does NOT exist -> upload")
                 continue
 
             # Q2: If scenario already exists, has this timeseries file already been uploaded before?
@@ -91,12 +93,12 @@ if __name__ == "__main__":
 
             if already:
                 ans = input(
-                    f"{duration}_{scenario} PLAN already uploaded. Skip or replace? (s/r): ").strip().lower()
+                    f"{duration}_{scenario}_{amount} PLAN already uploaded. Skip or replace? (s/r): ").strip().lower()
                 action = "replace" if ans == "r" else "skip"
                 if action == "skip":
                     skip_plan.add(file)
                 elif action == "replace":
-                    replace_plan.add((duration, scenario))
+                    replace_plan.add((duration, scenario, amount))
                 print(f" decision:{action}")
                 print(f"    Plan: {os.path.basename(file)}")
         if skip_timeseries:
@@ -255,7 +257,7 @@ if __name__ == "__main__":
             if timeseries_combined_df is not None and len(timeseries_combined_df) > 0:
                 print("\nUploading timeseries data...")
                 if replace_timeseries:
-                    idx = timeseries_combined_df.set_index(["Duration", "Scenario"]).index
+                    idx = timeseries_combined_df.set_index(["Duration", "Scenario", "Amount"]).index
                     mask_ts_replace = idx.isin(replace_timeseries)
                     df_ts_replace = timeseries_combined_df[mask_ts_replace]
                     df_ts_upload = timeseries_combined_df[~mask_ts_replace]
@@ -269,7 +271,7 @@ if __name__ == "__main__":
             if plan_combined_df is not None and len(plan_combined_df) > 0:
                 print("\nUploading plan data...")
                 if replace_plan:
-                    idx = plan_combined_df.set_index(["Duration", "Scenario"]).index
+                    idx = plan_combined_df.set_index(["Duration", "Scenario", "Amount"]).index
                     mask_pl_replace = idx.isin(replace_plan)
                     df_pl_replace = plan_combined_df[mask_pl_replace]
                     df_pl_upload = plan_combined_df[~mask_pl_replace]
