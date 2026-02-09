@@ -181,11 +181,8 @@ if __name__ == "__main__":
                 metadata = file_metadata_map[csv_file]
                 print(f"Extracted metadata from filename:")
                 for key, value in metadata.items():
-                    print(f"  {key}: {value}")
-
-                # Add metadata columns to each row
-                for key, value in metadata.items():
                     plan_df[key] = value
+                    print(f"  {key}: {value}")
 
                 # Print first 10 rows
                 print(f"\nFirst 10 rows of plan data (with metadata):")
