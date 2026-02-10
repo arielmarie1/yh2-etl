@@ -14,8 +14,8 @@ DB_CONFIG = {
     'host': os.getenv('DB_HOST'),
     'port': int(os.getenv('DB_PORT', 5432)),
     'database': os.getenv('DB_NAME', "yh2_files"),
-    'username': os.getenv('DB_USER'),
-    'password': os.getenv('DB_PASS')
+    'username': os.getenv('DB_USER', 'postgres'),
+    'password': os.getenv('DB_PASS','')
 }
 
 
