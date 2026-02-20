@@ -5,6 +5,8 @@ Extract, Transform, Load from PERSEE files to database for Why H2 project
 
 1. **Install PostgreSQL**  
    Install PostgreSQL locally and make sure the service is running. During installation, set and remember the `postgres` superuser password.
+Use the installer:
+👉 https://www.postgresql.org/download/windows/
 
 2. **Create environment file**  
    Create a `.env` file in the project root with database credentials:
