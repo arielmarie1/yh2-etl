@@ -330,21 +330,3 @@ class DatabaseManager:
 def create_connection_string(host: str, port: int, database: str, username: str, password: str) -> str:
     """Create PostgreSQL connection string"""
     return f"postgresql://{username}:{password}@{host}:{port}/{database}"
-
-
-if __name__ == "__main__":
-    DB_CONFIG = {
-        'host': 'localhost',
-        'port': 5432,
-        'database': 'yh2_files_para',
-        'username': 'your_username',
-        'password': 'your_password'
-    }
-
-    conn_string = create_connection_string(**DB_CONFIG)
-    db_manager = DatabaseManager(conn_string)
-
-    try:
-        db_manager.create_tables()
-    finally:
-        db_manager.close()

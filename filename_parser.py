@@ -33,14 +33,14 @@ def parse_filename_to_columns(filename: str, verbose: bool = True) -> dict:
     # Split by underscores
     parts = basename.split('_')
     
-    # Expected 2 parts: Duration, Scenario
+    # Expected 3 parts: Duration, Scenario, Amount
     if len(parts) >= 2:
         if verbose:
             print(f"Parsed {file_type} file: {basename}")
         return {
             'Duration': parts[0],
             'Scenario': parts[1],
-            'Amount': parts[2]
+            'Amount': parts[2] if len(parts) >= 3 else "NA"
         }
     else:
         # Fallback if filename doesn't match expected pattern
@@ -50,6 +50,4 @@ def parse_filename_to_columns(filename: str, verbose: bool = True) -> dict:
             'Duration': parts[0] if len(parts) > 0 else 'Unknown',
             'Scenario': parts[1] if len(parts) > 1 else 'Unknown',
             'Amount': parts[2] if len(parts) > 2 else 'Unknown'
-
-
-        } 
+        }
